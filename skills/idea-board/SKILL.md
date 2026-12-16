@@ -80,7 +80,12 @@ To attach a local file or newly generated image to a board card, use the 3-step 
 
 ## 4. Tracking Progress, Notes & Status
 
-- **Complete or edit a card:** `update_pin` supports `title`, `body`, `done`, `blockedReason`, `dueDate` (`YYYY-MM-DD`), `checklist`, `type`, and `mediaUrl`.
+- **Optional progress bars on new boards:** `create_board` accepts `showProgress` (default `true`). Leave it `true` for implementation plans, checklists, and team handoff boards; set `showProgress: false` for reference guides, architecture explainers, or static tutorials that do not track step completion.
+- **Complete, claim, or edit a card:** `update_pin` supports `title`, `body`, `inProgress`, `done`, `blockedReason`, `dueDate` (`YYYY-MM-DD`), `checklist`, `type`, `color`, and `mediaUrl`.
+- **Multi-agent & handoff coordination (`inProgress`):**
+  - Call `get_next_step({ ideaId })` before starting work. If `inProgress` already lists a card (or `next.inProgress` is `true`), **ask the user** before jumping in — another agent or teammate may actively be working on it, or the user may want to continue/complete/update that step.
+  - When you begin executing a step, call `update_pin({ ideaId, pinId, inProgress: true })`. When finished, call `update_pin({ ideaId, pinId, done: true })` (which automatically clears `inProgress`).
+  - If a step hits a blocker, set `blockedReason` via `update_pin` instead of leaving it silent.
 - **Log what happened on a step:** Use `add_pin_comment` for short execution notes instead of overwriting the card's original body.
 - **Update board status:** `set_idea_status` accepts:
   - `Not started` — new idea
